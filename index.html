@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopNest - E-Commerce Store</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- ===== HEADER / NAVBAR ===== -->
+  <header id="header">
+    <nav class="navbar">
+      <a class="nav-brand" href="#hero">
+        <i class="fas fa-shopping-bag"></i>
+        <span>ShopNest</span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#hero">Home</a></li>
+        <li><a href="#featured">Featured</a></li>
+        <li><a href="#products">Products</a></li>
+        <li><a href="#developer">About</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+        <li><a href="#footer">Contact</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="cart-btn" id="cartBtn" title="View Cart">
+          <i class="fas fa-shopping-cart"></i>
+          <span class="cart-badge" id="cartCount">0</span>
+        </button>
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===== HERO SECTION ===== -->
+  <section id="hero" class="hero">
+    <div class="hero-content">
+      <span class="hero-badge">
+        <i class="fas fa-bolt"></i> New Arrivals 2024
+      </span>
+      <h1>Shop the <span class="gradient-text">Future</span> Today</h1>
+      <p>Discover thousands of premium products at unbeatable prices. Quality guaranteed, delivered to your door.</p>
+      <div class="hero-buttons">
+        <a href="#products" class="btn btn-primary">
+          <i class="fas fa-store"></i> Shop Now
+        </a>
+        <a href="#featured" class="btn btn-outline">
+          <i class="fas fa-star"></i> View Featured
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <strong>20+</strong>
+          <span>Products</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <strong>4</strong>
+          <span>Categories</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <strong>99%</strong>
+          <span>Satisfaction</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-bubble hero-bubble-1"></div>
+      <div class="hero-bubble hero-bubble-2"></div>
+      <div class="hero-product-card">
+        <div class="floating-tag">Best Seller</div>
+        <img src="https://fakestoreapi.com/img/71-3HjGNDUL._AC_SY879._SX._UX._SY._UY_.jpg" alt="Hero Product">
+        <div class="hero-card-info">
+          <span>Fjallraven Backpack</span>
+          <strong>$109.95</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURED / ADVERTISED PRODUCTS ===== -->
+  <section id="featured" class="featured-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">Handpicked For You</span>
+        <h2>Featured Products</h2>
+        <p>Our top picks across every category</p>
+      </div>
+      <div class="featured-grid" id="featuredGrid">
+        <!-- Loaded via JS -->
+        <div class="featured-skeleton"></div>
+        <div class="featured-skeleton"></div>
+        <div class="featured-skeleton"></div>
+        <div class="featured-skeleton"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MAIN PRODUCTS SECTION ===== -->
+  <section id="products" class="products-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">Full Collection</span>
+        <h2>All Products</h2>
+        <p>Browse, add, edit or remove products using our live API</p>
+      </div>
+
+      <!-- Controls bar -->
+      <div class="controls-bar">
+        <div class="search-group">
+          <i class="fas fa-search search-icon"></i>
+          <input type="text" id="searchInput" placeholder="Search products..." class="search-input">
+        </div>
+        <select id="categoryFilter" class="filter-select">
+          <option value="">All Categories</option>
+          <option value="electronics">Electronics</option>
+          <option value="jewelery">Jewelery</option>
+          <option value="men's clothing">Men's Clothing</option>
+          <option value="women's clothing">Women's Clothing</option>
+        </select>
+        <button class="btn btn-primary" id="addProductBtn">
+          <i class="fas fa-plus"></i> Add Product
+        </button>
+      </div>
+
+      <!-- API Status Banner -->
+      <div class="api-status" id="apiStatus" style="display:none"></div>
+
+      <!-- Spinner -->
+      <div class="spinner-wrap" id="spinner">
+        <div class="spinner-ring"></div>
+        <p>Fetching products from API...</p>
+      </div>
+
+      <!-- Product Grid -->
+      <div class="product-grid" id="productGrid"></div>
+    </div>
+  </section>
+
+  <!-- ===== ADD / EDIT PRODUCT MODAL ===== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add New Product</h3>
+        <button class="modal-close" id="modalClose" aria-label="Close">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <form id="productForm" novalidate>
+        <input type="hidden" id="productId">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prodTitle">Product Title <span class="req">*</span></label>
+            <input type="text" id="prodTitle" placeholder="Enter product title" required>
+          </div>
+          <div class="form-group">
+            <label for="prodPrice">Price (USD) <span class="req">*</span></label>
+            <input type="number" id="prodPrice" placeholder="0.00" step="0.01" min="0" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="prodDesc">Description <span class="req">*</span></label>
+          <textarea id="prodDesc" placeholder="Enter product description..." rows="3" required></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prodCategory">Category <span class="req">*</span></label>
+            <select id="prodCategory" required>
+              <option value="">Select category</option>
+              <option value="electronics">Electronics</option>
+              <option value="jewelery">Jewelery</option>
+              <option value="men's clothing">Men's Clothing</option>
+              <option value="women's clothing">Women's Clothing</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prodImage">Image URL</label>
+            <input type="url" id="prodImage" placeholder="https://example.com/image.jpg">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submitBtn">
+            <i class="fas fa-plus"></i> Add Product
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== TOAST NOTIFICATION ===== -->
+  <div class="toast" id="toast" role="alert"></div>
+
+  <!-- ===== DEVELOPER INFO ===== -->
+  <section id="developer" class="developer-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">About the Project</span>
+        <h2>Developer Information</h2>
+      </div>
+      <div class="dev-card">
+        <div class="dev-avatar-wrap">
+          <div class="dev-avatar">
+            <i class="fas fa-user-graduate"></i>
+          </div>
+          <div class="dev-tech-pills">
+            <span>HTML5</span>
+            <span>CSS3</span>
+            <span>JavaScript</span>
+            <span>Fetch API</span>
+            <span>REST APIs</span>
+          </div>
+        </div>
+        <div class="dev-details">
+          <h3>Project Details</h3>
+          <div class="dev-grid">
+            <div class="dev-item">
+              <i class="fas fa-user"></i>
+              <div>
+                <label>Student Name</label>
+                <strong>Your Name Here</strong>
+              </div>
+            </div>
+            <div class="dev-item">
+              <i class="fas fa-id-badge"></i>
+              <div>
+                <label>Student ID</label>
+                <strong>XXXXXXXX</strong>
+              </div>
+            </div>
+            <div class="dev-item">
+              <i class="fas fa-university"></i>
+              <div>
+                <label>University</label>
+                <strong>Your University</strong>
+              </div>
+            </div>
+            <div class="dev-item">
+              <i class="fas fa-book-open"></i>
+              <div>
+                <label>Course</label>
+                <strong>Advanced Web Technologies</strong>
+              </div>
+            </div>
+            <div class="dev-item">
+              <i class="fas fa-calendar-alt"></i>
+              <div>
+                <label>Academic Year</label>
+                <strong>2024 – 2025</strong>
+              </div>
+            </div>
+            <div class="dev-item">
+              <i class="fas fa-envelope"></i>
+              <div>
+                <label>Email</label>
+                <strong>student@university.edu</strong>
+              </div>
+            </div>
+          </div>
+          <div class="dev-api-box">
+            <h4><i class="fas fa-plug"></i> API Integration</h4>
+            <div class="api-methods">
+              <span class="method get">GET</span>
+              <span class="method post">POST</span>
+              <span class="method put">PUT</span>
+              <span class="method delete">DELETE</span>
+            </div>
+            <p>Using <strong>FakeStore API</strong> at <code>https://fakestoreapi.com/products</code></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FAQ SECTION ===== -->
+  <section id="faq" class="faq-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">Help Center</span>
+        <h2>Frequently Asked Questions</h2>
+        <p>Everything you need to know about ShopNest</p>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>How do I add a new product?</span>
+            <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Click the <strong>"Add Product"</strong> button in the Products section. Fill in the title, price, description, category, and image URL in the modal form, then click submit. A POST request is sent to the FakeStore API and the product appears instantly in the grid.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>How do I edit an existing product?</span>
+            <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Hover over any product card to reveal the action buttons, then click the <strong>pencil (edit) icon</strong>. The modal will open pre-filled with the current product data. Make your changes and submit to send a PUT request to the API.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>How do I delete a product?</span>
+            <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Hover over any product card and click the <strong>trash (delete) icon</strong>. A confirmation dialog will appear. Confirm the deletion to send a DELETE request to the API. The product is removed from the UI immediately.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>Can I filter and search products?</span>
+            <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Yes! Use the <strong>search bar</strong> to find products by name or description, or use the <strong>category dropdown</strong> to filter by Electronics, Jewelery, Men's Clothing, or Women's Clothing. Both filters work together in real-time.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>Which API is used in this project?</span>
+            <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>This project uses <strong>FakeStore API</strong> (<code>fakestoreapi.com/products</code>) which supports full CRUD: GET (fetch all), POST (create), PUT (update), and DELETE (remove) operations. It's a free dummy API perfect for educational projects.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">
+            <span>Is this a real e-commerce store?</span>
+            <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>No — this is an educational project built for the <strong>Advanced Web Technologies</strong> assignment. It uses dummy APIs to simulate real-world e-commerce backend functionality without an actual database.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== REVIEWS SECTION ===== -->
+  <section id="reviews" class="reviews-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">Social Proof</span>
+        <h2>Customer Reviews</h2>
+        <p>Real feedback from real shoppers</p>
+      </div>
+      <div class="reviews-grid">
+        <div class="review-card">
+          <div class="review-top">
+            <div class="reviewer-info">
+              <div class="avatar" style="background:#6c63ff">JD</div>
+              <div>
+                <strong>John Doe</strong>
+                <span class="review-date">March 2024</span>
+              </div>
+            </div>
+            <div class="stars">★★★★★</div>
+          </div>
+          <p>"Amazing selection of products! The interface is super intuitive and I found exactly what I was looking for. Fast delivery and great quality. Will definitely shop again!"</p>
+        </div>
+        <div class="review-card">
+          <div class="review-top">
+            <div class="reviewer-info">
+              <div class="avatar" style="background:#ff6584">SA</div>
+              <div>
+                <strong>Sarah Anderson</strong>
+                <span class="review-date">February 2024</span>
+              </div>
+            </div>
+            <div class="stars">★★★★★</div>
+          </div>
+          <p>"Love the clean design and easy navigation. The product details are accurate and the real-time updates are impressive. The search feature is exactly what I needed!"</p>
+        </div>
+        <div class="review-card">
+          <div class="review-top">
+            <div class="reviewer-info">
+              <div class="avatar" style="background:#43e97b">MK</div>
+              <div>
+                <strong>Mike Khan</strong>
+                <span class="review-date">January 2024</span>
+              </div>
+            </div>
+            <div class="stars">★★★★☆</div>
+          </div>
+          <p>"Great variety across different categories. The filtering feature makes it easy to find what you need. The card layout is clean and modern. Highly recommend!"</p>
+        </div>
+        <div class="review-card">
+          <div class="review-top">
+            <div class="reviewer-info">
+              <div class="avatar" style="background:#f093fb">RP</div>
+              <div>
+                <strong>Rachel Parker</strong>
+                <span class="review-date">December 2023</span>
+              </div>
+            </div>
+            <div class="stars">★★★★★</div>
+          </div>
+          <p>"The add/edit/delete functionality is seamless. When products are updated the UI reflects changes instantly — exactly what a modern e-commerce experience should feel like!"</p>
+        </div>
+        <div class="review-card">
+          <div class="review-top">
+            <div class="reviewer-info">
+              <div class="avatar" style="background:#4facfe">TL</div>
+              <div>
+                <strong>Tom Liu</strong>
+                <span class="review-date">November 2023</span>
+              </div>
+            </div>
+            <div class="stars">★★★★★</div>
+          </div>
+          <p>"Outstanding product range! The electronics section has great deals. The responsive design works perfectly on my phone. Customer support is responsive and helpful."</p>
+        </div>
+        <div class="review-card">
+          <div class="review-top">
+            <div class="reviewer-info">
+              <div class="avatar" style="background:#fa709a">EN</div>
+              <div>
+                <strong>Emma Nguyen</strong>
+                <span class="review-date">October 2023</span>
+              </div>
+            </div>
+            <div class="stars">★★★★☆</div>
+          </div>
+          <p>"Really impressed with the responsive design — works perfectly on every device. The add to cart functionality is smooth and intuitive. A fantastic shopping experience overall!"</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer id="footer" class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <i class="fas fa-shopping-bag"></i>
+            <span>ShopNest</span>
+          </div>
+          <p>Your one-stop destination for quality products at unbeatable prices. Powered by FakeStore API.</p>
+          <div class="social-links">
+            <a href="#" class="social-icon" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" class="social-icon" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="social-icon" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="social-icon" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#" class="social-icon" aria-label="GitHub"><i class="fab fa-github"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="#hero"><i class="fas fa-chevron-right"></i> Home</a></li>
+            <li><a href="#featured"><i class="fas fa-chevron-right"></i> Featured</a></li>
+            <li><a href="#products"><i class="fas fa-chevron-right"></i> Products</a></li>
+            <li><a href="#developer"><i class="fas fa-chevron-right"></i> About</a></li>
+            <li><a href="#faq"><i class="fas fa-chevron-right"></i> FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Categories</h4>
+          <ul>
+            <li><a href="#products"><i class="fas fa-chevron-right"></i> Electronics</a></li>
+            <li><a href="#products"><i class="fas fa-chevron-right"></i> Jewelery</a></li>
+            <li><a href="#products"><i class="fas fa-chevron-right"></i> Men's Clothing</a></li>
+            <li><a href="#products"><i class="fas fa-chevron-right"></i> Women's Clothing</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact Us</h4>
+          <ul class="contact-list">
+            <li>
+              <i class="fas fa-envelope"></i>
+              <span>support@shopnest.com</span>
+            </li>
+            <li>
+              <i class="fas fa-phone"></i>
+              <span>+1 (555) 123-4567</span>
+            </li>
+            <li>
+              <i class="fas fa-map-marker-alt"></i>
+              <span>123 Commerce St, Web City, WC 00001</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2024 ShopNest. Built for Advanced Web Technologies Assignment.</p>
+        <p>Data provided by <a href="https://fakestoreapi.com" target="_blank" rel="noopener">FakeStore API</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
